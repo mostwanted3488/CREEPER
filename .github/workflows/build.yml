@@ -46,7 +46,7 @@ jobs:
 
       - name: Configure (macOS, universal arm64 + x86_64)
         if: runner.os == 'macOS'
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
 
       - name: Configure (Windows x64)
         if: runner.os == 'Windows'
@@ -54,6 +54,21 @@ jobs:
 
       - name: Build
         run: cmake --build build --config Release --parallel 4
+
+      - name: Check minimum macOS version (must load on macOS 10.13+ / 11+ on Apple Silicon)
+        if: runner.os == 'macOS'
+        run: |
+          OUT=build/Creeper_artefacts/Release
+          bad=0
+          for b in "$OUT/VST3/CREEPER.vst3/Contents/MacOS/CREEPER" "$OUT/AU/CREEPER.component/Contents/MacOS/CREEPER" "$OUT/Standalone/CREEPER.app/Contents/MacOS/CREEPER"; do
+            echo "== $b"
+            lipo -info "$b"
+            otool -l "$b" | grep -E -A4 "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" | grep -E "minos|version" | tee /tmp/v.txt
+            if awk '{split($2,a,"."); if (a[1]+0 >= 12) bad=1} END {exit !bad}' /tmp/v.txt; then
+              echo "::error::$b requires macOS 12 or newer"; bad=1
+            fi
+          done
+          exit $bad
 
       - name: Package (macOS)
         if: runner.os == 'macOS'

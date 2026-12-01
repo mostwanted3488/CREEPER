@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(CREEPER VERSION 1.0.0 LANGUAGES C CXX)
+# Must be set BEFORE project(), otherwise it is ignored and the binaries require the
+# macOS version of the build machine (e.g. macOS 15) and will not load on older systems.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
+
+project(CREEPER VERSION 1.0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-if(APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
-endif()
 
 # --- JUCE -----------------------------------------------------------------------------------
 # Fetched automatically. To use a local copy: -DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE

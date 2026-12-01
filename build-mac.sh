@@ -30,7 +30,7 @@ else
 fi
 
 # 3. Build (universal: Apple Silicon + Intel). JUCE is downloaded automatically the first time.
-"$CMAKE" -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+"$CMAKE" -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
 "$CMAKE" --build build --config Release --parallel "$(sysctl -n hw.ncpu)"
 
 # 4. Install into your user plugin folders
